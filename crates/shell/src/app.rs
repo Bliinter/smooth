@@ -1824,8 +1824,12 @@ impl App {
         }
         self.dirty |= topic::NOTES;
     }
+    /// Asked for silence, so not even a login code shows.
+    fn hushed(&self) -> bool {
+        self.st.cfg.alerts.do_not_disturb
+    }
     pub fn quiet(&self) -> bool {
-        self.st.cfg.alerts.do_not_disturb || self.st.timer.as_ref().is_some_and(|t| t.focus && t.paused.is_none())
+        self.hushed() || self.st.timer.as_ref().is_some_and(|t| t.focus && t.paused.is_none())
     }
     /// Let the pill say something.
     pub fn toast(&mut self, n: notify::Note) {
@@ -1846,6 +1850,9 @@ impl App {
             if let Some(d) = smooth_core::codes::find(&format!("{}\n{}", n.title, n.body)) {
                 let from = if n.title.is_empty() { n.app.clone() } else { n.title.clone() };
                 self.keep(StashKind::Code { code: d.clone(), from: from.clone() });
+                if self.hushed() {
+                    return;
+                }
                 self.st.code = Some(Code { digits: d, from, copied: false, until: Instant::now() + CODE_TIME });
                 self.dirty |= topic::PILL;
                 return;
