@@ -329,6 +329,9 @@ pub struct Shot {
     pub away: bool,
 }
 
+/// How long a login code is offered.
+pub const CODE_TIME: Duration = Duration::from_secs(45);
+
 /// What the pill is showing while closed; the first that applies.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Pill {
@@ -618,6 +621,16 @@ impl State {
             Pill::Idle
         }
     }
+    /// Has the pill something to say that is worth coming out for? A screenshot is not, over a video or a game.
+    pub fn news(&self, full: bool) -> bool {
+        match self.pill() {
+            Pill::Volume | Pill::Toast => true,
+            Pill::Shot => !full,
+            // A code is offered for longer than anyone wants the pill in the way.
+            Pill::Code => self.code.as_ref().is_some_and(|c| c.copied || c.until.saturating_duration_since(Instant::now()) + Duration::from_secs(self.cfg.alerts.seconds as u64) > CODE_TIME),
+            _ => false,
+        }
+    }
     /// T3 Code, if it is installed.
     pub fn t3(&self) -> Option<&os::apps::App> {
         self.apps.iter().find(|a| a.name.starts_with("T3 Code"))
@@ -686,6 +699,26 @@ mod tests {
         // With a single bar nothing may go missing.
         st.cfg.bar.all_screens = false;
         assert_eq!(shown(&st, 1), "pin0 a2 b1");
+    }
+    #[test]
+    fn what_the_pill_tells_over_something_full_screen() {
+        let mut st = State::new(Config::default(), os::util::SystemLook { dark: true, transparency: true, animations: true, h24: true, language: "en", accent: None });
+        let news = |st: &State| (st.news(false), st.news(true));
+        let soon = |s| Instant::now() + Duration::from_secs(s);
+        assert_eq!(news(&st), (false, false));
+        let note = os::notify::Note { id: 1, app: "Chat".into(), aumid: "chat".into(), title: "Ann".into(), body: "Hi".into(), at: 0, face: None, link: None };
+        st.toast = Some(Toast { note, until: soon(6), to: To::Sender });
+        assert_eq!(news(&st), (true, true));
+        // The picture came last, so the pill would show it instead of the message.
+        st.shot = Some(Shot { id: 1, until: soon(9), away: false });
+        assert_eq!(news(&st), (true, false));
+        (st.toast, st.shot) = (None, None);
+        let code = |s| Some(Code { digits: "482913".into(), from: "Bank".into(), copied: false, until: soon(s) });
+        st.code = code(CODE_TIME.as_secs());
+        assert_eq!(news(&st), (true, true));
+        // Still offered, but no longer in the way.
+        st.code = code(20);
+        assert_eq!((st.pill(), news(&st)), (Pill::Code, (false, false)));
     }
     #[test]
     fn a_holiday_lasts_all_day() {
