@@ -1,4 +1,7 @@
 <p align="center"><img src="docs/images/banner.webp" width="100%" alt="The bar over three wallpapers: its glass takes their colours while the pill shows music, a message and the volume"></p>
+
+> **This is a modified copy** of [Smooth by fursonek](https://github.com/fursonek/smooth), under the same licence. It shows notifications over
+> full-screen videos and games, and is quiet while OBS or XSplit is running. Changed in December 2026; see [CHANGELOG.md](CHANGELOG.md).
 <h1 align="center">Smooth</h1>
 <p align="center">A shell for Windows 11: a floating bar of glass islands, and one pill that grows into whatever you need.</p>
 <p align="center"><a href="https://github.com/fursonek/smooth/releases/latest">Download</a> · <a href="https://discord.gg/ypYdthMUR6">Discord</a> · <a href="CHANGELOG.md">What is new</a></p>

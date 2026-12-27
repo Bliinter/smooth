@@ -3,6 +3,20 @@
 What is under a version here becomes the text of its release, and what the program shows before it updates. So it is written for
 those who use Smooth: what they will notice, in plain words.
 
+## 0.6.100
+
+This is a modified copy of Smooth 0.6.0. Its updates come from the same place as this copy.
+
+### New
+
+- Notifications and login codes show in the pill over full-screen videos and games too. They are only there to be read: clicks go to the
+  game. Turn on "Quiet" in the quick settings to see none.
+- Streamer mode: Smooth is quiet while OBS or XSplit is running. You can switch that off under Settings → Notifications.
+
+### Better
+
+- Login codes stay out of the pill while "Quiet" is on.
+
 ## 0.6.0
 
 ### New
