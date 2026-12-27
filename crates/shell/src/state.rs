@@ -393,6 +393,8 @@ pub struct State {
 
     pub notes: Vec<os::notify::Note>,
     pub notes_denied: bool,
+    /// OBS or XSplit ran when the quick settings were opened, and that means quiet.
+    pub streaming: bool,
     pub toast: Option<Toast>,
     /// The threads of T3 Code, once they are known.
     pub agents: Option<Vec<Agent>>,
@@ -481,6 +483,7 @@ impl State {
             top: vec![],
             notes: vec![],
             notes_denied: false,
+            streaming: false,
             toast: None,
             code: None,
             shot: None,

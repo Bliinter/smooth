@@ -1699,6 +1699,7 @@ impl App {
                 self.st.now = util::local_now();
             }
             What::Quick(q) => {
+                self.st.streaming = self.streaming();
                 let _ = self.to.power.send(power::Pick::Refresh);
                 let _ = self.to.light.send(power::Cmd::Refresh);
                 match q {
@@ -1826,7 +1827,11 @@ impl App {
     }
     /// Asked for silence, so not even a login code shows.
     fn hushed(&self) -> bool {
-        self.st.cfg.alerts.do_not_disturb
+        self.st.cfg.alerts.do_not_disturb || self.streaming()
+    }
+    /// Looked up when it matters: nothing announces it, and nobody has to watch for it all the time.
+    fn streaming(&self) -> bool {
+        self.st.cfg.alerts.streamer && smooth_platform::stats::running(smooth_core::stream::shows_the_screen)
     }
     pub fn quiet(&self) -> bool {
         self.hushed() || self.st.timer.as_ref().is_some_and(|t| t.focus && t.paused.is_none())
