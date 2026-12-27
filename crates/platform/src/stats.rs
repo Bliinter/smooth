@@ -162,6 +162,23 @@ impl Sampler {
     }
 }
 
+/// Does a program run whose file, without the folder, is one of these?
+pub fn running(wanted: impl Fn(&str) -> bool) -> bool {
+    unsafe {
+        let Ok(s) = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) else { return false };
+        let mut e = PROCESSENTRY32W { dwSize: size_of::<PROCESSENTRY32W>() as u32, ..Default::default() };
+        let mut found = false;
+        let mut more = Process32FirstW(s, &mut e).is_ok();
+        while more && !found {
+            let end = e.szExeFile.iter().position(|c| *c == 0).unwrap_or(e.szExeFile.len());
+            found = wanted(&String::from_utf16_lossy(&e.szExeFile[..end]));
+            more = Process32NextW(s, &mut e).is_ok();
+        }
+        let _ = CloseHandle(s);
+        found
+    }
+}
+
 fn process_cpu(old: Option<(u64, u64)>, created: u64, used: u64, dt: u64) -> f32 {
     match old {
         // Ignore a reused PID so a new process does not inherit an old one's CPU delta.
